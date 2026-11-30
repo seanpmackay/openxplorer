@@ -38,6 +38,10 @@ pub(crate) enum SortColumn {
     Owner,
     /// The permission bits.
     Permissions,
+    /// How many files a measured folder holds, its subfolders' included.
+    Files,
+    /// How many subfolders a measured folder holds, at every depth.
+    Folders,
 }
 
 impl SortColumn {
@@ -45,7 +49,7 @@ impl SortColumn {
     /// search Folder path (`columnFields` in app.js) and the Recycle Bin
     /// Original location and Date deleted, in the same place, as Windows
     /// File Explorer and Dolphin do.
-    pub(crate) const ALL: [SortColumn; 11] = [
+    pub(crate) const ALL: [SortColumn; 13] = [
         SortColumn::Name,
         SortColumn::Modified,
         SortColumn::FolderPath,
@@ -57,11 +61,13 @@ impl SortColumn {
         SortColumn::Extension,
         SortColumn::Owner,
         SortColumn::Permissions,
+        SortColumn::Files,
+        SortColumn::Folders,
     ];
 
     /// The columns the header's menu shows and hides; Name and Folder
     /// path always show where they apply.
-    pub(crate) const CHOOSABLE: [SortColumn; 7] = [
+    pub(crate) const CHOOSABLE: [SortColumn; 9] = [
         SortColumn::Modified,
         SortColumn::Created,
         SortColumn::Type,
@@ -69,6 +75,8 @@ impl SortColumn {
         SortColumn::Extension,
         SortColumn::Owner,
         SortColumn::Permissions,
+        SortColumn::Files,
+        SortColumn::Folders,
     ];
 
     /// The columns the Sort menu offers, as app.js's Sort menu does; a
@@ -94,6 +102,8 @@ impl SortColumn {
             SortColumn::Extension => "extension",
             SortColumn::Owner => "owner",
             SortColumn::Permissions => "permissions",
+            SortColumn::Files => "files",
+            SortColumn::Folders => "folders",
         }
     }
 
@@ -116,6 +126,8 @@ impl SortColumn {
             SortColumn::Extension => ox_core::i18n::gettext_static("File extension"),
             SortColumn::Owner => ox_core::i18n::gettext_static("Owner"),
             SortColumn::Permissions => ox_core::i18n::gettext_static("Permissions"),
+            SortColumn::Files => ox_core::i18n::gettext_static("Files"),
+            SortColumn::Folders => ox_core::i18n::gettext_static("Folders"),
         }
     }
 }

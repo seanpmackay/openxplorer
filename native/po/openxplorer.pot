@@ -979,7 +979,7 @@ msgstr ""
 msgid "Empty (0 KB)"
 msgstr ""
 
-#: crates/ox-app/src/folder_view/groups.rs crates/ox-app/src/settings_page/default_apps.rs crates/ox-app/src/window/service_actions.rs
+#: crates/ox-app/src/folder_view/groups.rs crates/ox-app/src/folder_view/sorting.rs crates/ox-app/src/settings_page/default_apps.rs crates/ox-app/src/window/service_actions.rs
 msgid "Folders"
 msgstr ""
 
@@ -1017,6 +1017,10 @@ msgstr ""
 
 #: crates/ox-app/src/folder_view/groups.rs
 msgid "Not a link"
+msgstr ""
+
+#: crates/ox-app/src/folder_view/groups.rs
+msgid "Not measured"
 msgstr ""
 
 #: crates/ox-app/src/folder_view/groups.rs crates/ox-core/src/search/facets.rs
@@ -1097,6 +1101,10 @@ msgstr ""
 
 #: crates/ox-app/src/folder_view/sorting.rs crates/ox-app/src/properties/details_rows.rs crates/ox-app/src/properties/versions_panel.rs crates/ox-app/src/search/info_strip.rs crates/ox-app/src/window/command_bar/menus.rs crates/ox-app/src/window/details_pane/content.rs crates/ox-app/src/window/details_pane/options_menu.rs crates/ox-core/src/grouping.rs crates/ox-core/src/search/facets.rs
 msgid "Date modified"
+msgstr ""
+
+#: crates/ox-app/src/folder_view/sorting.rs crates/ox-app/src/window/service_actions.rs crates/ox-app/src/window/shortcuts_window.rs
+msgid "Files"
 msgstr ""
 
 #: crates/ox-app/src/folder_view/sorting.rs
@@ -8190,10 +8198,6 @@ msgstr ""
 
 #: crates/ox-app/src/window/service_actions.rs
 msgid "Enable only actions you trust. Enabled programs run with your permissions when chosen from an item’s menu. Edited definitions must be enabled again."
-msgstr ""
-
-#: crates/ox-app/src/window/service_actions.rs crates/ox-app/src/window/shortcuts_window.rs
-msgid "Files"
 msgstr ""
 
 #: crates/ox-app/resources/manual.md crates/ox-app/src/window/service_actions.rs

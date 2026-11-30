@@ -44,12 +44,17 @@ fn the_choice_lists_the_shown_columns_first_then_the_rest_alphabetically() {
             SortColumn::Size,
             SortColumn::Created,
             SortColumn::Extension,
+            SortColumn::Files,
+            SortColumn::Folders,
             SortColumn::Owner,
             SortColumn::Permissions,
         ]
     );
     let shown: Vec<bool> = choice.rows().iter().map(|row| row.shown).collect();
-    assert_eq!(shown, [true, true, true, true, false, false, false, false]);
+    assert_eq!(
+        shown,
+        [true, true, true, true, false, false, false, false, false, false]
+    );
 
     let other = DetailsChoice::new(&[SortColumn::Size, SortColumn::Owner], |_| 120);
     assert_eq!(
@@ -61,6 +66,8 @@ fn the_choice_lists_the_shown_columns_first_then_the_rest_alphabetically() {
             SortColumn::Created,
             SortColumn::Modified,
             SortColumn::Extension,
+            SortColumn::Files,
+            SortColumn::Folders,
             SortColumn::Permissions,
             SortColumn::Type,
         ]
@@ -235,6 +242,8 @@ fn more_opens_choose_details_as_windows_draws_it() {
             ("Size".to_owned(), true, true),
             ("Date created".to_owned(), false, true),
             ("File extension".to_owned(), false, true),
+            ("Files".to_owned(), false, true),
+            ("Folders".to_owned(), false, true),
             ("Owner".to_owned(), false, true),
             ("Permissions".to_owned(), false, true),
         ]
@@ -258,7 +267,7 @@ fn more_opens_choose_details_as_windows_draws_it() {
     assert_eq!(sensitive(&shown), [true, true, false, true], "Date modified");
     shown.select(4);
     assert_eq!(sensitive(&shown), [true, true, true, false], "Date created");
-    shown.select(7);
+    shown.select(9);
     assert_eq!(sensitive(&shown), [true, false, true, false], "Permissions");
     let size = test
         .window
@@ -472,7 +481,7 @@ fn ok_saves_the_shared_view_when_folders_share_one() {
     let (_fixture, test) = window_with_files();
     test.share_one_view();
     let shown = open_from_more(&test);
-    shown.select(6);
+    shown.select(8);
     shown.show.emit_clicked();
     shown.ok.emit_clicked();
     wait_until("the shared columns to be saved", || {
@@ -876,6 +885,8 @@ fn a_search_and_the_recycle_bin_list_their_own_columns() {
             SortColumn::Size,
             SortColumn::Created,
             SortColumn::Extension,
+            SortColumn::Files,
+            SortColumn::Folders,
             SortColumn::Owner,
             SortColumn::Permissions,
         ]
@@ -917,6 +928,8 @@ fn a_search_and_the_recycle_bin_list_their_own_columns() {
             SortColumn::Size,
             SortColumn::Created,
             SortColumn::Extension,
+            SortColumn::Files,
+            SortColumn::Folders,
             SortColumn::Owner,
             SortColumn::Permissions,
         ]

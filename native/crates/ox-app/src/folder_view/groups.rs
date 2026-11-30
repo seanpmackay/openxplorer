@@ -283,6 +283,12 @@ pub(crate) fn group_of(by: SortBy, item: &FileItem, clock: &GroupClock) -> Group
         SortBy::Column(SortColumn::Extension) => group_of(SortBy::Role(SortRole::Extension), item, clock),
         SortBy::Column(SortColumn::Owner) => group_of(SortBy::Role(SortRole::Owner), item, clock),
         SortBy::Column(SortColumn::Permissions) => group_of(SortBy::Role(SortRole::Permissions), item, clock),
+        SortBy::Column(column @ (SortColumn::Files | SortColumn::Folders)) => {
+            match crate::folder_view::details::column_text::measured_count(column, item) {
+                Some((count, _)) => Group::texted(&ox_core::format::group_digits(count), 1),
+                None => Group::numbered(&gettext("Not measured"), 0),
+            }
+        }
         SortBy::Role(SortRole::Created) => clock.period(entry.meta.created),
         SortBy::Role(SortRole::Accessed) => clock.period(entry.meta.accessed),
         SortBy::Role(SortRole::Taken) => clock.period(photo_date(entry)),

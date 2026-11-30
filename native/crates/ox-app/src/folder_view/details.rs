@@ -111,8 +111,8 @@ fn text_factory(
     let positions = Rc::clone(positions);
     factory.connect_setup(move |_, object| {
         let label = cells::dim_cell_label();
-        if column == SortColumn::Size {
-            // `.file-row .size-cell{text-align:right}`
+        if matches!(column, SortColumn::Size | SortColumn::Files | SortColumn::Folders) {
+            // `.file-row .size-cell{text-align:right}`; the counts too.
             label.set_xalign(1.0);
         }
         let list_item = cells::as_list_item(object);
@@ -1420,6 +1420,14 @@ mod tests {
             ColumnWidth {
                 column: Column::Permissions,
                 pixels: 110.0,
+            },
+            ColumnWidth {
+                column: Column::Files,
+                pixels: 90.0,
+            },
+            ColumnWidth {
+                column: Column::Folders,
+                pixels: 90.0,
             },
         ];
         assert_eq!(

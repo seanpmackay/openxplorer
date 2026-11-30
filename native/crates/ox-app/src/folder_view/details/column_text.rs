@@ -6,7 +6,9 @@
 //! "Number of items" does, counted off the main thread for folders on
 //! this computer ([`count_items`]) and kept with the item. Date created,
 //! File extension, Owner and Permissions are the columns the header's
-//! menu adds (VIEW-033).
+//! menu adds (VIEW-033). Files and Folders say how many files and
+//! subfolders a folder holds at every depth, once a folder-size scan has
+//! counted them.
 
 use std::rc::Rc;
 
@@ -18,6 +20,7 @@ use ox_core::search::display_path;
 use crate::folder_view::cells::{CellOwners, CellTooltip};
 use crate::folder_view::item::FileItem;
 use crate::folder_view::sorting::SortColumn;
+use crate::properties::FolderSizeState;
 use crate::thumbnails::Slots;
 
 /// How many folders are counted at a time.
@@ -76,7 +79,31 @@ pub(crate) fn cell_text(column: SortColumn, item: &FileItem, dates: DateStyle) -
                 )
             })
             .unwrap_or_default(),
+        SortColumn::Files | SortColumn::Folders => match measured_count(column, item) {
+            Some((count, true)) => format::group_digits(count),
+            Some((count, false)) => format!("≥ {}", format::group_digits(count)),
+            None => String::new(),
+        },
     }
+}
+
+/// How many files (`Files`) or subfolders (`Folders`) the folder `item`
+/// holds at every depth, as its folder-size scan counted them, and whether
+/// the scan counted everything; `None` for a file, a folder not measured
+/// and a folder the scan could not read, and for every other column.
+pub(crate) fn measured_count(column: SortColumn, item: &FileItem) -> Option<(u64, bool)> {
+    if !item.entry().is_dir || item.entry().is_shortcut() {
+        return None;
+    }
+    let Some(FolderSizeState::Measured(size)) = item.folder_size() else {
+        return None;
+    };
+    let count = match column {
+        SortColumn::Files => size.files,
+        SortColumn::Folders => size.folders,
+        _ => return None,
+    };
+    Some((count, size.status == ox_core::sizes::ScanStatus::Complete))
 }
 
 /// What `column` shows for `item` in a view whose folders say how many
@@ -265,5 +292,45 @@ mod tests {
             "2 items"
         );
         assert_eq!(permissions_text(0o040_755), "drwxr-xr-x");
+    }
+
+    /// Files and Folders show what a folder-size scan counted at every
+    /// depth, a lower bound with `≥`, and nothing for a file or a folder
+    /// not measured.
+    #[gtk::test]
+    fn files_and_folders_show_the_counts_of_a_measured_folder() {
+        let mut entry = crate::test_support::file_entry("Projects");
+        entry.is_dir = true;
+        let folder = FileItem::new(entry);
+        let file = FileItem::new(crate::test_support::file_entry("notes.txt"));
+        let text = |column, item: &FileItem| cell_text(column, item, DateStyle::Absolute);
+        assert_eq!(text(SortColumn::Files, &folder), "");
+        assert_eq!(measured_count(SortColumn::Folders, &folder), None);
+
+        let mut size = ox_core::sizes::FolderSize {
+            uri: "file:///fictional/Projects".to_owned(),
+            bytes: 10,
+            allocated: None,
+            files: 1_234,
+            folders: 56,
+            entries: 1_290,
+            skipped: 0,
+            errors: 0,
+            status: ox_core::sizes::ScanStatus::Complete,
+            elapsed: std::time::Duration::ZERO,
+            finished_at: None,
+        };
+        folder.set_folder_size(FolderSizeState::Measured(size.clone()));
+        let thousands = format::group_digits(1_234);
+        assert_eq!(text(SortColumn::Files, &folder), thousands);
+        assert_eq!(text(SortColumn::Folders, &folder), "56");
+        assert_eq!(measured_count(SortColumn::Files, &folder), Some((1_234, true)));
+
+        size.status = ox_core::sizes::ScanStatus::Cancelled;
+        folder.set_folder_size(FolderSizeState::Measured(size));
+        assert_eq!(text(SortColumn::Files, &folder), format!("≥ {thousands}"));
+        folder.set_folder_size(FolderSizeState::Unavailable("unreadable".to_owned()));
+        assert_eq!(text(SortColumn::Folders, &folder), "");
+        assert_eq!(text(SortColumn::Files, &file), "");
     }
 }

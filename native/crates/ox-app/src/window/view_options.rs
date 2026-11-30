@@ -29,7 +29,7 @@ use crate::thumbnails::PreviewPolicy;
 /// 11 File Explorer's Name, Date modified, Type, Size and Date created,
 /// then the app's own columns. Windows' Authors, Tags and Title are left
 /// out, as the listing does not read them.
-const MENU_COLUMNS: [SortColumn; 8] = [
+const MENU_COLUMNS: [SortColumn; 10] = [
     SortColumn::Name,
     SortColumn::Modified,
     SortColumn::Type,
@@ -38,6 +38,8 @@ const MENU_COLUMNS: [SortColumn; 8] = [
     SortColumn::Extension,
     SortColumn::Owner,
     SortColumn::Permissions,
+    SortColumn::Files,
+    SortColumn::Folders,
 ];
 
 /// The columns the titles' menu lists for `listing`, in its order: those
@@ -262,6 +264,7 @@ impl BrowserWindow {
         let chosen = toggled(details.chosen_columns(), column);
         details.show_chosen_columns(chosen.clone());
         self.remember_style();
+        self.measure_for_count_columns();
     }
 
     /// Fits `column` of the active pane's details view, or every shown
@@ -337,7 +340,8 @@ mod tests {
     /// Fit", "Size All Columns to Fit", a divider, the columns as check
     /// items (Name first, checked and grayed, as it cannot be hidden;
     /// Windows' Date modified, Type, Size and Date created in its order,
-    /// then the app's own File extension, Owner and Permissions), a
+    /// then the app's own File extension, Owner, Permissions, Files and
+    /// Folders), a
     /// divider and "More...". No row shows an icon. Choosing a column
     /// adds it at the end or hides it.
     ///
@@ -364,6 +368,8 @@ mod tests {
                 item("File extension", false, false),
                 item("Owner", false, false),
                 item("Permissions", false, false),
+                item("Files", false, false),
+                item("Folders", false, false),
                 None,
                 command("More..."),
             ]
@@ -411,6 +417,8 @@ mod tests {
             item("File extension", false, false),
             item("Owner", false, false),
             item("Permissions", false, false),
+            item("Files", false, false),
+            item("Folders", false, false),
         ];
         let search = shown(&column_toggle_entries(&chosen, DetailsListing::SearchResults));
         let mut expected = vec![item("Name", true, true), item("Folder path", true, true)];

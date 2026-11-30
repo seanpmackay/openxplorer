@@ -99,12 +99,16 @@ pub enum Column {
     Owner,
     /// The permission bits.
     Permissions,
+    /// How many files a folder holds, counting its subfolders' too.
+    Files,
+    /// How many subfolders a folder holds, at every depth.
+    Folders,
 }
 
 impl Column {
     /// Every column: the Python app's, in the order it stores them, then
     /// the native app's own.
-    pub const ALL: [Column; 9] = [
+    pub const ALL: [Column; 11] = [
         Column::Name,
         Column::Modified,
         Column::ParentUri,
@@ -114,6 +118,8 @@ impl Column {
         Column::Extension,
         Column::Owner,
         Column::Permissions,
+        Column::Files,
+        Column::Folders,
     ];
 
     /// The key used in `columnWidths` and by the UI (`parentUri`, ...).
@@ -128,6 +134,8 @@ impl Column {
             Column::Extension => "extension",
             Column::Owner => "owner",
             Column::Permissions => "permissions",
+            Column::Files => "files",
+            Column::Folders => "folders",
         }
     }
 
@@ -137,7 +145,7 @@ impl Column {
             Column::Name | Column::ParentUri => 140..=1600,
             Column::Modified | Column::Created => 100..=1000,
             Column::Type | Column::Owner | Column::Permissions => 80..=1000,
-            Column::Size | Column::Extension => 70..=600,
+            Column::Size | Column::Extension | Column::Files | Column::Folders => 70..=600,
         }
     }
 }
@@ -183,6 +191,12 @@ pub struct ColumnWidths {
     /// Width of [`Column::Permissions`].
     #[serde(skip_serializing_if = "Option::is_none")]
     pub permissions: Option<u32>,
+    /// Width of [`Column::Files`].
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub files: Option<u32>,
+    /// Width of [`Column::Folders`].
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub folders: Option<u32>,
 }
 
 impl ColumnWidths {
@@ -198,6 +212,8 @@ impl ColumnWidths {
             Column::Extension => self.extension,
             Column::Owner => self.owner,
             Column::Permissions => self.permissions,
+            Column::Files => self.files,
+            Column::Folders => self.folders,
         }
     }
 
@@ -229,6 +245,8 @@ impl ColumnWidths {
             Column::Extension => &mut self.extension,
             Column::Owner => &mut self.owner,
             Column::Permissions => &mut self.permissions,
+            Column::Files => &mut self.files,
+            Column::Folders => &mut self.folders,
         }
     }
 }

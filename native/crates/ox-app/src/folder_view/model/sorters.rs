@@ -10,6 +10,7 @@ use std::rc::Rc;
 use gtk::glib;
 use gtk::prelude::*;
 
+use crate::folder_view::details::column_text::measured_count;
 use crate::folder_view::groups::{self, GroupClocks, Grouping};
 use crate::folder_view::item::FileItem;
 use crate::folder_view::sort_roles::SortRole;
@@ -41,6 +42,10 @@ pub(super) fn compare_column(column: SortColumn, a: &FileItem, b: &FileItem) -> 
         SortColumn::Extension => SortRole::Extension.compare(a, b),
         SortColumn::Owner => SortRole::Owner.compare(a, b),
         SortColumn::Permissions => SortRole::Permissions.compare(a, b),
+        SortColumn::Files | SortColumn::Folders => {
+            let count = |item: &FileItem| measured_count(column, item).map_or(0, |(count, _)| count);
+            count(a).cmp(&count(b))
+        }
     }
 }
 

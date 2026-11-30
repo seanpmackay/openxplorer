@@ -8,7 +8,9 @@
 //! folders of a run one after another; the bar at the bottom follows the
 //! scan, and Cancel scan stops the running folder and the ones after it.
 //! Results last for the window's session and show in the Size column, the
-//! details pane and Properties. Opening a folder never measures it.
+//! details pane and Properties. Opening a folder never measures it, unless
+//! the details view shows the Files or Folders column: then the folders it
+//! lists on this computer are measured, so those columns can count them.
 
 use std::cell::{Cell, OnceCell, RefCell};
 use std::time::Duration;
@@ -28,6 +30,7 @@ use crate::properties::{
 };
 
 use super::actions::plain_action;
+use super::folder_pane::{FolderView, PanePage};
 use super::session::TabId;
 use super::window_action::WindowAction;
 use super::BrowserWindow;
@@ -158,6 +161,41 @@ impl BrowserWindow {
         let has_folder = selected.iter().any(|item| item.entry().is_dir);
         self.set_action_enabled(WindowAction::CalculateFolderSize, is_idle && has_folder);
         self.set_action_enabled(WindowAction::CalculateFolderSizes, is_idle);
+    }
+
+    /// Measures the folders the active pane lists on this computer that
+    /// were not measured yet, while its details view shows the Files or
+    /// Folders column and no scan runs. Shares are left to Calculate
+    /// folder sizes: counting a whole share can take long.
+    pub(super) fn measure_for_count_columns(&self) {
+        let pane = self.folder_pane();
+        let shows_counts = pane
+            .details()
+            .chosen_columns()
+            .iter()
+            .any(|column| matches!(column, SortColumn::Files | SortColumn::Folders));
+        let is_listing = pane.view() == FolderView::Details && pane.page() == Some(PanePage::Listing);
+        if !shows_counts || !is_listing || self.size_scans().run.borrow().is_some() {
+            return;
+        }
+        let measured = self.size_scans().measured.borrow();
+        let folders: Vec<String> = self
+            .shown_items()
+            .iter()
+            .filter(|item| item.entry().is_dir && !item.entry().is_shortcut())
+            .map(|item| item.entry().navigation_uri().to_owned())
+            .filter(|uri| {
+                matches!(
+                    split_location(uri).map(|parts| parts.kind()),
+                    Ok(LocationKind::Local)
+                )
+            })
+            .filter(|uri| measured.get(uri).is_none())
+            .collect();
+        drop(measured);
+        if !folders.is_empty() {
+            self.start_size_run(folders);
+        }
     }
 
     /// Measures the folders among `items`.
@@ -379,7 +417,9 @@ impl BrowserWindow {
         // but is the same object: the Size cells on screen are bound again,
         // so a folder measured while its row shows says its size at once.
         for pane in self.folder_panes() {
-            pane.details().redraw_column(SortColumn::Size);
+            for column in [SortColumn::Size, SortColumn::Files, SortColumn::Folders] {
+                pane.details().redraw_column(column);
+            }
         }
         self.update_details_pane();
         self.update_status();

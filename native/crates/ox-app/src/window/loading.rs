@@ -533,6 +533,7 @@ impl BrowserWindow {
             self.recheck_read_only_drive();
             self.update_content();
             self.update_details_pane();
+            self.measure_for_count_columns();
             self.focus_new_file_list();
             if run.mode == LoadMode::Navigate {
                 self.focus_first_item_if_asked(id, run.generation);
